@@ -1,0 +1,17 @@
+[Unit]
+
+Description= {{service_name}} 
+
+[Service]
+WorkingDirectory={{path}}/cmd/{{service_name}}/bin/
+User=root
+ExecStart={{path}}/cmd/{{service_name}}/bin/{{service_name}}
+
+Restart=always
+RestartSec=3s
+TimeoutStopSec=5
+LimitNOFILE=49152
+
+[Install]
+WantedBy=multi-user.target
+

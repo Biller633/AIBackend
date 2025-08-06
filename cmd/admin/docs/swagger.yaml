@@ -1,0 +1,873 @@
+basePath: /v1
+definitions:
+  models.AiRobotListReq:
+    properties:
+      export:
+        description: 为1是导出全部
+        type: string
+      instanceID:
+        type: string
+      name:
+        type: string
+      page:
+        description: 页码,默认第一页
+        type: string
+      page_size:
+        description: 每页数量,默认20
+        type: string
+      status:
+        type: string
+    type: object
+  models.BindUserRoleReq:
+    properties:
+      role:
+        description: 角色
+        type: string
+      uid:
+        description: 用户ID
+        type: integer
+      username:
+        description: 用户名
+        type: string
+    required:
+    - role
+    - uid
+    - username
+    type: object
+  models.IdReq:
+    properties:
+      id:
+        description: id
+        type: integer
+    required:
+    - id
+    type: object
+  models.JSONTime:
+    properties:
+      time.Time:
+        type: string
+    type: object
+  models.RespData:
+    properties:
+      code:
+        description: 错误码,200执行成功;其他码执行错误,错误信息参考msg
+        type: integer
+      data:
+        description: 数据
+      extra:
+        description: 补充数据
+      msg:
+        description: 返回描述
+      sum:
+        description: 补充数据
+      total:
+        description: 数据总量
+        type: integer
+    type: object
+  models.RobotCreateReq:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  models.RobotUpdateReq:
+    properties:
+      id:
+        type: integer
+      instanceID:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      workID:
+        type: string
+    type: object
+  models.Role:
+    properties:
+      createAt:
+        allOf:
+        - $ref: '#/definitions/models.JSONTime'
+        description: 创建时间,创建无需输入
+      id:
+        description: 主键ID,创建无需输入
+        type: integer
+      path:
+        description: 路径
+        type: string
+      role:
+        description: 角色
+        type: string
+      roleName:
+        description: 角色名称
+        type: string
+    required:
+    - path
+    - role
+    - roleName
+    type: object
+  models.RoleDelReq:
+    properties:
+      id:
+        type: integer
+    required:
+    - id
+    type: object
+  models.RoleUid:
+    properties:
+      createAt:
+        allOf:
+        - $ref: '#/definitions/models.JSONTime'
+        description: 创建时间,创建无需输入
+      id:
+        description: 主键ID,创建无需输入
+        type: integer
+      role:
+        description: 角色
+        type: string
+      roleName:
+        description: 角色名
+        type: string
+    required:
+    - role
+    - roleName
+    type: object
+  models.RoleUidDelReq:
+    properties:
+      role:
+        type: string
+      uid:
+        type: integer
+    required:
+    - role
+    - uid
+    type: object
+  models.SysUser:
+    properties:
+      access_token:
+        type: string
+      createAt:
+        allOf:
+        - $ref: '#/definitions/models.JSONTime'
+        description: 创建时间,创建无需输入
+      id:
+        description: 主键ID,创建无需输入
+        type: integer
+      nickname:
+        type: string
+      role:
+        description: '0: 超级管理员，1: 普通管理员'
+        type: integer
+      roles:
+        description: 角色
+        items:
+          $ref: '#/definitions/models.RoleUid'
+        type: array
+      status:
+        description: '1: active, 0: disabled'
+        type: integer
+      token_expire:
+        description: Changed to pointer, omitempty for JSON
+        type: string
+      username:
+        type: string
+    required:
+    - roles
+    type: object
+  models.UpdateUserRequest:
+    properties:
+      is_delete:
+        type: boolean
+      nickname:
+        type: string
+      password:
+        type: string
+      status:
+        type: integer
+      user_id:
+        type: integer
+      username:
+        type: string
+    required:
+    - user_id
+    type: object
+host: localhost:8081
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+    url: http://example.com/support
+  description: AI机器人和用户角色管理的后端服务
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://example.com/terms/
+  title: AI Backend API
+  version: "1.0"
+paths:
+  /user/add:
+    post:
+      consumes:
+      - application/json
+      description: 添加一个新的用户
+      parameters:
+      - description: 用户信息
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/models.SysUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误或添加失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 添加用户
+      tags:
+      - 用户管理
+  /user/bind-role:
+    post:
+      consumes:
+      - application/json
+      description: 根据用户ID和角色绑定用户角色
+      parameters:
+      - description: 绑定用户角色请求参数
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/models.BindUserRoleReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误或绑定失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 绑定用户角色
+      tags:
+      - 用户管理
+  /user/info:
+    get:
+      consumes:
+      - application/json
+      description: 根据用户ID获取用户详细信息
+      parameters:
+      - description: 用户ID请求参数
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 获取用户信息失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取用户信息
+      tags:
+      - 用户管理
+  /user/list:
+    get:
+      consumes:
+      - application/json
+      description: 获取系统用户列表
+      parameters:
+      - in: query
+        name: create_at
+        type: string
+      - description: 为1是导出全部
+        in: query
+        name: export
+        type: string
+      - in: query
+        name: order_by
+        type: string
+      - description: 页码,默认第一页
+        in: query
+        name: page
+        type: string
+      - description: 每页数量,默认20
+        in: query
+        name: page_size
+        type: string
+      - in: query
+        name: role
+        type: integer
+      - in: query
+        name: update_at
+        type: string
+      - in: query
+        name: username
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 获取用户列表失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      security:
+      - ApiKeyAuth: []
+      tags:
+      - 用户管理
+  /user/roles:
+    get:
+      consumes:
+      - application/json
+      description: 根据用户ID获取用户的角色信息
+      parameters:
+      - description: 用户ID请求参数
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 获取角色失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取用户角色
+      tags:
+      - 用户管理
+  /user/update:
+    post:
+      consumes:
+      - application/json
+      description: 根据用户ID更新系统用户信息
+      parameters:
+      - description: 更新用户请求参数
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 参数错误返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 更新失败返回的响应数据
+          schema:
+            $ref: '#/definitions/models.RespData'
+      tags:
+      - 用户管理
+  /v1/ai/robotCreate:
+    post:
+      consumes:
+      - application/json
+      description: 根据请求参数创建一个新的AI机器人
+      parameters:
+      - description: 创建机器人请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.RobotCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回创建结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 创建AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotDelete:
+    delete:
+      consumes:
+      - application/json
+      description: 根据请求参数删除指定的AI机器人
+      parameters:
+      - description: 删除机器人请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回删除结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 删除AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotDisable:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人ID禁用机器人
+      parameters:
+      - description: 机器人ID请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回禁用结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 禁用AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotEnable:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人ID启用机器人
+      parameters:
+      - description: 机器人ID请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回启用结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 启用AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotGet:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人ID获取机器人信息
+      parameters:
+      - description: 机器人ID请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回机器人信息
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取指定ID的AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotGetByName:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人名称获取机器人信息
+      parameters:
+      - description: 机器人名称请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.AiRobotListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回机器人信息
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取指定名称的AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotList:
+    get:
+      consumes:
+      - application/json
+      description: 根据查询参数获取AI机器人列表
+      parameters:
+      - description: 为1是导出全部
+        in: query
+        name: export
+        type: string
+      - in: query
+        name: instanceID
+        type: string
+      - in: query
+        name: name
+        type: string
+      - description: 页码,默认第一页
+        in: query
+        name: page
+        type: string
+      - description: 每页数量,默认20
+        in: query
+        name: page_size
+        type: string
+      - in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回AI机器人列表
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取AI机器人列表
+      tags:
+      - AI机器人管理
+  /v1/ai/robotStart:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人ID启动机器人
+      parameters:
+      - description: 机器人ID请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回启动结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 启动AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotStop:
+    post:
+      consumes:
+      - application/json
+      description: 根据机器人ID停止运行中的机器人
+      parameters:
+      - description: 机器人ID请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.IdReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回停止结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 停止AI机器人
+      tags:
+      - AI机器人管理
+  /v1/ai/robotUpdate:
+    put:
+      consumes:
+      - application/json
+      description: 根据请求参数更新AI机器人信息
+      parameters:
+      - description: 更新机器人请求参数
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.RobotUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回更新结果
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 更新AI机器人信息
+      tags:
+      - AI机器人管理
+  /v1/user/roleAdd:
+    post:
+      consumes:
+      - application/json
+      description: 添加一个新的角色
+      parameters:
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.Role'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功添加角色
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 添加角色
+      tags:
+      - 角色管理
+  /v1/user/roleDelete:
+    post:
+      consumes:
+      - application/json
+      description: 根据角色ID删除角色
+      parameters:
+      - description: 角色删除请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.RoleDelReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功删除角色
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 删除角色
+      tags:
+      - 角色管理
+  /v1/user/roleList:
+    get:
+      consumes:
+      - application/json
+      description: 根据查询参数获取角色列表
+      parameters:
+      - description: 为1是导出全部
+        in: query
+        name: export
+        type: string
+      - description: 页码,默认第一页
+        in: query
+        name: page
+        type: string
+      - description: 每页数量,默认20
+        in: query
+        name: page_size
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功返回角色列表
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 获取角色列表
+      tags:
+      - 角色管理
+  /v1/user/roleUidDel:
+    post:
+      consumes:
+      - application/json
+      description: 根据用户ID和角色删除用户角色绑定
+      parameters:
+      - description: 用户角色删除请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.RoleUidDelReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功删除用户角色
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 删除用户角色
+      tags:
+      - 用户角色管理
+  /v1/user/roleUpdate:
+    post:
+      consumes:
+      - application/json
+      description: 根据角色ID更新角色信息
+      parameters:
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.Role'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功更新角色
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "400":
+          description: 请求参数绑定错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/models.RespData'
+      summary: 更新角色
+      tags:
+      - 角色管理
+swagger: "2.0"

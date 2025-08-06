@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package bufs;
+option go_package = "aibackend/pb";
+
+enum ActionEnum {
+    FOLD = 0;
+    CHECK = 1;
+    CALL = 2;
+    BET = 3;
+    RAISE = 4;
+    ALL_IN = 5;
+}
+
+enum StreetOneHot {
+    // 翻牌前
+    PRE_FLOP = 0;
+    // 翻牌
+    FLOP = 1;
+    // 转牌
+    TURN = 2;
+    // 河牌
+    RIVER = 3;
+}
+
+enum ActionSampleTypeEnum {
+    max = 0;   // 根据概率最大值采样
+    multinomial = 1; // 根据权重随机采样
+}
+
+enum GameClassEnum {
+//    无限制德州
+    NoLimitTexasHoldsEM = 0;
+//    奥马哈
+    Omaha = 1;
+//    短牌
+    Short6HoldsEM = 2;
+}
+
+message OpponentAvgStats {
+    float vpip = 1;
+    float af = 2;
+    float pfr = 3;
+    float three_bet = 4;
+    float fold_to_3_bet = 5;
+}
+
+message AiBotStyle {
+    // 进攻性
+    float  aggression_factor = 1;
+    // 保守性
+    float conservatism_factor = 2;
+    // 虚张声势性
+    float bluffing_factor = 3;
+}
+
+message AiBotHistoryAction {
+    // 玩家位置
+    uint32 position = 1;
+    // 玩家动作
+    ActionEnum action = 2;
+}
+
+message RaiseChoice {
+    // 加注最小值
+    double min_raise = 1;
+    // 加注最大值
+    double max_raise = 2;
+    // 操作权
+    repeated int32 quick_raise_options = 3;
+}
+
+message AiBotSelectActionRequest {
+    // 小盲注
+    float small_blind = 1;
+    // 大盲注
+    float big_blind = 2;
+    // 初始筹码
+    float chips = 3;
+    // 玩家位置
+    uint32 position = 4;
+    // 玩家手牌
+    repeated uint32 hand_cards = 5;
+    // 公共牌
+    repeated uint32 community_cards = 6;
+    // 底池筹码
+    float pot_size_chips = 7;
+    // 玩家当前筹码
+    float user_chips = 8;
+    // 当前玩家数量
+    uint32 num_players = 9;
+    // bot id
+    string bot_id = 10;
+    // 对手平均统计数据
+    OpponentAvgStats opponent_avg_stats = 11;
+    // 当前轮次
+    StreetOneHot street = 12;
+    // 最大玩家数量
+    uint32 max_num_players = 13;
+    // 所有人筹码总和
+    float all_user_chips = 14;
+    // 历史动作
+    repeated AiBotHistoryAction history_actions = 15;
+    // 当前回合允许动作
+    repeated ActionEnum current_street_allowed_action = 16;
+    // 操作权信息
+    RaiseChoice raise_choice = 17;
+    // 游戏类型
+    GameClassEnum game_class = 18;
+}
+
+message AiBotSelectActioResponse {
+    // 执行动作
+    ActionEnum action = 1;
+    // 执行动作的筹码
+    float chips = 2;
+    // 动作概率分布
+    repeated float action_probabilities = 3;
+}
+
+message AiBotInitializeRequest {
+    string bot_id = 1;
+    // 当前动作采样类型
+    ActionSampleTypeEnum action_sample_type = 11;
+    // 模拟评估手牌次数
+    uint32 num_simulations = 12;
+    // Bot 风格
+    AiBotStyle ai_bot_style = 13;
+}
+
+message AiBotInitializeResponse {
+    // 传入的Bot_id
+    string bot_id = 1;
+}
+
+message AiBotUpdateRequest {
+    // Bot id
+    string bot_id = 1;
+    // Bot 风格
+    AiBotStyle ai_bot_style = 2;
+    // 当前动作采样类型
+    ActionSampleTypeEnum action_sample_type = 3;
+    // 模拟评估手牌次数
+    uint32 num_simulations = 4;
+}
+
+message AiBotUpdateResponse {
+    // 传入的Bot_id
+    string bot_id = 1;
+}
+
+message AiBotDeleteRequest {
+    // Bot id
+    string bot_id = 1;
+}
+
+message AiBotDeleteResponse {
+    // 传入的Bot_id
+    string bot_id = 1;
+}
+
+service AiBotService {
+    rpc InitializeAiBot(AiBotInitializeRequest) returns (AiBotInitializeResponse);
+    rpc UpdateAiBot(AiBotUpdateRequest) returns (AiBotUpdateResponse);
+    rpc DeleteAiBot(AiBotDeleteRequest) returns (AiBotDeleteResponse);
+    rpc GetAiBotSelectAction(AiBotSelectActionRequest) returns (AiBotSelectActioResponse);
+}

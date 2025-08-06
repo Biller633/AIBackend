@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package logon;
+
+option go_package = "aibackend/pb";
+
+//登陆请求 ClubSLogOnReq_CMD
+message ClubSLogOnReq
+{   
+    int32 nUserId = 1;
+    int32 nClubId = 2; //俱乐部id  发0就是登录大厅
+}
+
+//登陆回复 ClubSLogOnResp_CMD
+message ClubSLogOnResp
+{
+    int32 nRlt = 1;    //0:成功 1:玩家id不正确 2:没有找到俱乐部(大厅) 3:玩家分组与俱乐部分组不一致 4:在其它俱乐部中 5:不是该俱乐部成员 6:维护中 7:账号被封 8:IP被封 9：GPS被封
+    string sErrStr = 2; //错误信息
+    ClubSScene tScence = 3; //俱乐部场景数据，登录成功才有
+    int32 ifBinging = 4; //是否为绑定用户 1为是 0为否
+    int32 nflag = 5; //是否能看见邀请码相关内容开关 0：关 1：开
+}
+
+//俱乐部用户信息(个人)
+message ClubSUser
+{   
+    int32 nUserId=1;				//玩家id
+	string sFaceId=2;				//url
+	string sName=3;				//昵称
+	int32 nSex=4;	    			//性别 0:男 1:女
+    int32 nClubId=5;               //俱乐部id
+    string sShopAcc=6;			    //第三方id
+    int32 nIdentify=7;             //身份  1:主席  10:管理员  20:普通成员
+	double nContribution=8;        //累计贡献(俱乐部币)
+    string sPower=9;				//权限 json格式 [{nPowerType,isOpen},...] 
+                                   // nPowerType权限类型:1:成员管理权限 2:俱乐部币管理权限 3:开桌管理权限.  
+                                   // isOpen是否开启 true:开启  false:关闭
+	double nGold=10;				//金币
+	double nClubGold=11;			//俱乐部币
+    int32 nWeekCount=12;           //本周局数
+    double nGoldContribution=13;   //累计贡献(金币)
+}
+
+//俱乐部场景数据
+message ClubSScene
+{   
+    int32 nClubId = 1;           //俱乐部id
+    string sClubName = 2;        //俱乐部名称(Base64编码)
+    double nClubGold = 3;        //俱乐部资产(俱乐部币)
+    ClubSUser tMyself = 4;       //个人信息
+    double nIncome = 5;          //总收益(俱乐部币)
+    double nTodayIncome = 6;     //今日收益(俱乐部币)
+    int32 nMaxUserCnt = 7;       //俱乐部人数上限
+    int32 nClubTax = 8;          //俱乐部桌服务费分成(在抽水中的占比),需要除以1000,如分成=95%,nClubTax=950
+    int32 nInsuranceTax = 9;     //俱乐部桌保险分成(在保险中的占比),需要除以1000,如分成=95%,nInsuranceTax=950
+    int32 nApplyJionCnt= 10;     //加入俱乐部申请数目(有成员管理权限的用户才有)
+    int32 nApplyAddGoldCnt= 11;  //增加俱乐部币申请数目(有俱乐部币管理权限的用户才有)
+    int32 nApplyCutGoldCnt= 12;  //增加俱乐部币申请数目(有俱乐部币管理权限的用户才有)
+    int32 nCanSearch = 13;       //是否允许搜索 0:允许 1:不允许
+    int32 nCanApply = 14;        //是否允许申请加入 0:允许 1:不允许
+    ClubSUser tMasterInfo = 15;  //主席基本信息(增加 减少金币会用到)
+    bool IsUseGold = 16;         //俱乐部是否使用金币
+    bool IsUserClubGold = 17;    //俱乐部是否使用俱乐部币
+    double nGold = 18;	          //俱乐部资产(金币)
+	double nGoldIncome = 19;	  //总收益(金币)
+    double nGoldTodayIncome = 20;//今日收益(金币)
+    
+    string sClubConfig = 21;        //俱乐部配置: json 
+    /*
+        IsManchu --牌桌满人开关 
+        arrOpenGameId ={}  -- 开放游戏id
+    */
+    int32 nAdertisementGoldLeftCnt = 22;        //看广告赠送金币今日剩余次数（登录大厅俱乐部时才有）
+}
+
+//俱乐部开桌请求 ClubSOpenTableReq_CMD
+/*
+    --俱乐部房配置
+    int  nKeepTime       --房间时长(秒)
+    int  nGoldType	        --使用的金币类型 1:金币 2:俱乐部币 3:积分
+    string sTableName       --牌桌名称
+
+    --俱乐部德州公共配置(德州，短牌，奥马哈)
+    double nSmallBlind		    --小盲
+    double nBigBlind		    --大盲
+    double nTakeIn		        --默认带入
+    int nCapacity	 	        --人数配置 (2~9)
+    double nPreAnte  			--前注
+    tAutostart = {			    --自动开始设置
+        bool isOpen			    --是否开启功能 true：开启 false:关闭
+        int nPlayerCnt		    --自动开始的人数 >=2人
+    }
+    double nMinTabkeInBB	    --带入筹码倍数最小值
+    double nMaxTabkeInBB	    --带入筹码倍数最大值
+    double nPoolEntryRate 	--入池率 0%~100%，95%就是95
+    bool  isOnlyPlayByIOS	--true:只能IOS设备玩 fasle:所有设备都能玩
+    bool isForceBlind 	 	--强制盲注 true:开启 false:关闭
+    bool isGPSLimit			--GPS限制 禁止地理位置接近的玩家同时在一张桌子上进行牌局  true:开启 false:关闭
+    bool isIPLimit			--IP限制 禁止相同IP地址的玩家同时在一张桌子上进行牌局  true:开启 false:关闭
+    bool isAOF				--全下或弃牌 true:开启 false:关闭
+    bool isDelayLook		--延迟看牌 true:开启 false:关闭
+    int nInsureMode			--保险模式 0:无保险 1:传统保险 2:低水保险
+    bool isTabkeOut         --是否开启带出筹码功能 true:开启 false:关闭
+
+    tDrawWaterMode = {		--抽水模式
+        int nModeType		--抽水类型 0 不收取 1:按奖池比例收取 2:固定收取 3:按牌桌比例收取
+        int nComputeMode	--抽取方式 1:按净盈利  2:按底池
+
+		--按牌桌比例收取
+        double nTaxRate			--比例 百分制  如2%就是2
+		
+        -- 按奖池比例收取
+        double nTaxRate			--比例 百分制  如2%就是2
+        double nTopLimitBB		--封顶 多少个大盲
+        bool isFreeBeforeFlop 	--翻牌前结束免服务费 true:是 false：否
+        bool isHalf				--低于3人服务费5折 true:是 false：否
+        tFreeConfig = {			--盈利过低免服务费
+            bool isOpen			--是否开启功能 true：开启 false:关闭
+            double nLimitBB		--多少倍大盲
+        }
+
+        --固定收取
+        double nCutoffValue		--分界值
+        double nLessValue		--当净盈利小于分界值固定收多少
+        double nGreaterValue	--当净盈利大于等于分界值固定收多少
+    }	
+
+    --短牌专属字段
+	bool isDPreAnte			--庄家是否要下两倍前注 true:开启 false:关闭
+*/
+message ClubSOpenTableReq
+{
+    int32 nClubId = 1; //俱乐部id
+    int32 nGameId = 2; //游戏id
+    string sConfig = 3; //桌子配置 
+}
+
+//俱乐部开桌返回 ClubSOpenTableResp_CMD
+/*0:成功 1:参数错误 2:俱乐部不存在 3:权限不足 4:游戏服没有启动 5:开桌失败 6:操作者不是俱乐部成员 7:有相同名字的牌桌了 
+8：开桌数目达到上限 9:开桌超时 10:上一次的开桌还没处理完，请稍后 11.桌子名字过长 12:后台没开金币桌开关 13:后台没开俱乐部币桌开关
+14:货币类型不正确 15:小盲类型不正确 16:小盲数值不正确 17:大盲类型不正确 18:大盲数值不正确 19:大盲<2倍小盲 20:前注类型错误
+21:前注数值不正确 22:默认带入类型错误 23:默认带入数值不正确 24:人数类型错误 25:人数不在2~9范围内 26:自动开始人数类型错误
+27:自动开始不在2~开桌人数范围内 28:带入筹码倍数最小值类型错误 29:带入筹码倍数最小值数值不正确 30:带入筹码倍数最大值类型错误
+31:带入筹码倍数最大值数值不正确 32:带入筹码倍数最小值>带入筹码倍数最大值 33:入池率类型错误 34:入池率不在0~100%范围内
+35:只能IOS设备玩类型错误 36:强制盲注类型错误 37:GPS限制类型错误 38:IP限制类型错误 39:全下或弃牌类型错误 40:延迟看牌类型错误
+41:保险模式类型错误 42:保险模式不是0:无保险,1:传统保险,2:低水保险的任意一个 43:抽水模式类型错误 44:抽水类型不是0:不收取,1:按奖池比例收取,2:固定收取的任意一个
+45:抽取方式不是1:按净盈利,2:按底池的任意一个 46:抽水比例类型错误 47:抽水比例不在0~100%范围内 48:封顶类型错误 49:封顶<0
+50:翻牌前结束免服务费类型错误 51:低于3人服务费5折类型错误 52:盈利过低免服务费类型错误 53:盈利过低免服务费数值<0 54:分界值类型错误
+55:分界值<0 56:当净盈利小于分界值固定收取抽水类型错误 57:当净盈利小于分界值固定收取抽水<0 58:当净盈利大于等于分界值固定收取抽水类型错误
+59:当净盈利大于等于分界值固定收取抽水<0 60:金币不足 61:抽取方式类型错误 62:带出筹码类型错误 63:庄家下两倍前注类型错误
+*/
+message ClubSOpenTableResp
+{
+    int32 nRlt = 1; 
+}
+
+//俱乐部牌桌列表请求 ClubSGetTableListReq_CMD
+message ClubSGetTableListReq
+{
+    int32 nClubId = 1; //俱乐部id
+    int32 nGameId = 2; //游戏id：0全部游戏
+    int32 nCnt = 3; //多少条
+    int32 nTableIndex=4;//最后一张牌桌的index，第一次发0    
+    string sScreen = 5;    //筛选：有则筛选   json 
+    /*
+        arrChipLevel={{0-10},{10-50}} --筹码级别（指大盲配置）：0-10，10-50，50-100，100-1000，1000-100000000
+        arrPlayerCnt={{2-2},{3-6}}    --指定人数（指牌桌座位）：2-2人，3-6人,7-9人
+        isForceBlind                  --是否强制盲注 
+        isAOF			              --是否仅限AllIn和弃牌 
+        isOpenInsure	              --是否开保险 
+        isVacancy	                  --是否 空位 
+    */
+}
+
+//俱乐部牌桌列表返回 ClubSGetTableListResp_CMD
+//arrTableInfo = [sTableInfo,sTableInfo,...]
+//sTableInfo 具体的字段定义看 ClubSOpenTableNotify 的注释
+message ClubSGetTableListResp
+{
+    int32 nClubId = 1; //俱乐部id
+    string arrTableInfo = 2;//牌桌信息
+}

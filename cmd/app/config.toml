@@ -1,0 +1,43 @@
+[Logging]
+    Production =true
+    Level      = "debug"
+    [Logging.File]
+        Enable = true
+        Path = "./logs"
+        Compress = true
+
+[DataSource]
+    URL = "root:root@(127.0.0.1:3306)/aiBackend?charset=utf8&parseTime=True&loc=Local"
+    Dialect = "mysql"
+    Debug = true
+    MaxIdle=32
+    MaxConns=100
+    MaxLifetimei=30
+[Readonly]
+    URL = "root:root@(127.0.0.1:3306)/aiBackend?charset=utf8&parseTime=True&loc=Local"
+    Dialect = "mysql"
+    Debug = true
+    MaxIdle=32
+    MaxConns=100
+    MaxLifetimei=30
+[Jwt]
+    AuthKey = "sssuuzNZyghjssree87WbDonKfpV3ejJMim5YfkLTnG"
+    Timeout = 24
+    MaxRefresh = 5
+[Server]
+    Mode = "debug"
+    Network = "tcp"
+    Bind   = ":8082"
+
+[Redis]
+    Server="127.0.0.1:6379"
+
+[Nsq]
+    NsqdTcpAddr = "127.0.0.1:4150"
+    NsqdLookUpAddrs = ["127.0.0.1:4160"]
+
+[AirobotRpc]
+    Server = "8.219.249.220:50051"
+
+[GameRpc]
+    Server = "ws://8.217.243.168:50043"

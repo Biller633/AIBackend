@@ -1,0 +1,8 @@
+cmd/admin/admin.exe
+/cmd/admin/logs
+cmd/admin/seed_users.go
+debug_token.ps1
+test_admin_api.ps1
+test_update_admin.ps1
+test_update_admin.ps1
+test_admin_api.ps1
